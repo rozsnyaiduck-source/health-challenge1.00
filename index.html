@@ -1,0 +1,489 @@
+// PAYWALL CHECK
+if (!localStorage.getItem("paid")) {
+    if (window.location.hash === "#paid") {
+        localStorage.setItem("paid", "true");
+    } else {
+        window.location.href = "https://buy.stripe.com/3cI9AV9Zy2Ay6yL93R1sQ00";
+    }
+}
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Szervoptimalizáló Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-deep: #0f0f0f;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --accent-green: linear-gradient(135deg, #22c55e 0%, #4ade80 100%);
+            --accent-blue: linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-deep);
+            color: #ffffff;
+            margin: 0;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        .screen { display: none; min-height: 100vh; width: 100%; }
+        .screen.active { display: flex; flex-direction: column; }
+
+        .glass {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+        }
+
+        .glow-green { box-shadow: 0 0 20px rgba(34, 197, 94, 0.2); }
+
+        .btn-primary {
+            background: var(--accent-green);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-primary:active { transform: scale(0.94); filter: brightness(1.2); }
+
+        .day-card {
+            aspect-ratio: 0.85;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .day-card.unlocked:active { scale: 0.95; }
+        
+        .progress-gradient {
+            background: linear-gradient(90deg, #22c55e, #3b82f6, #a855f7);
+            background-size: 200% 100%;
+            animation: moveGradient 3s linear infinite;
+        }
+
+        @keyframes moveGradient {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 100% 50%; }
+        }
+
+        .hero-glow {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(34, 197, 94, 0.15) 0%, transparent 70%);
+            filter: blur(40px);
+            z-index: -1;
+        }
+
+        input, select {
+            background: rgba(255,255,255,0.05) !important;
+            border: 1px solid rgba(255,255,255,0.1) !important;
+            color: white !important;
+        }
+
+        #daily-modal {
+            transform: translateY(100%);
+            transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+        }
+        #daily-modal.open { transform: translateY(0); }
+
+        ::-webkit-scrollbar { width: 0px; }
+    </style>
+</head>
+<body>
+
+<div id="app-container" class="max-w-[430px] mx-auto min-h-screen relative shadow-2xl overflow-hidden bg-[#0f0f0f]">
+    
+    <!-- 1. HERO SCREEN -->
+    <div id="landing-screen" class="screen active justify-center px-8 relative">
+        <div class="hero-glow top-20 -left-20"></div>
+        <div class="hero-glow bottom-20 -right-20"></div>
+
+        <div class="space-y-6 text-center">
+            <h1 class="text-5xl font-black tracking-tighter leading-[0.95] mb-4 text-white">
+                OPTIMÁLD A <br>
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-blue-500 text-white">TESTEDET</span><br>
+                30 NAP ALATT
+            </h1>
+            <p class="text-gray-400 text-lg font-medium max-w-[280px] mx-auto leading-tight">
+                Prémium bio-hacking platform a sejtszintű regenerációért.
+            </p>
+            <div class="pt-10">
+                <button onclick="transitionTo('setup-screen')" class="btn-primary w-full py-5 rounded-3xl text-black font-black text-xl glow-green">
+                    PROTOKOLL INDÍTÁSA
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. SETUP SCREEN -->
+    <div id="setup-screen" class="screen px-8 py-16 overflow-y-auto">
+        <h2 class="text-3xl font-black mb-2 tracking-tight">PROFIL</h2>
+        <p class="text-gray-500 mb-10">Add meg a biometrikus adataidat.</p>
+        
+        <div class="space-y-6">
+            <div class="grid grid-cols-2 gap-4">
+                <button onclick="setBio('gender', 'male')" id="gender-male" class="glass py-4 font-bold border-2 border-transparent transition-all">FÉRFI</button>
+                <button onclick="setBio('gender', 'female')" id="gender-female" class="glass py-4 font-bold border-2 border-transparent transition-all">NŐ</button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div class="space-y-2">
+                    <label class="text-[10px] font-black text-gray-500 uppercase tracking-widest ml-2">Életkor</label>
+                    <input type="number" id="age" class="w-full p-4 rounded-2xl glass outline-none focus:border-green-500" placeholder="Év">
+                </div>
+                <div class="space-y-2">
+                    <label class="text-[10px] font-black text-gray-500 uppercase tracking-widest ml-2">Súly (kg)</label>
+                    <input type="number" id="weight" class="w-full p-4 rounded-2xl glass outline-none focus:border-green-500" placeholder="kg">
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <label class="text-[10px] font-black text-gray-500 uppercase tracking-widest ml-2">Magasság (cm)</label>
+                <input type="number" id="height" class="w-full p-4 rounded-2xl glass outline-none focus:border-green-500" placeholder="cm">
+            </div>
+
+            <div class="space-y-2">
+                <label class="text-[10px] font-black text-gray-500 uppercase tracking-widest ml-2">Aktivitási szint</label>
+                <select id="activity" class="w-full p-4 rounded-2xl glass outline-none appearance-none">
+                    <option value="1.2">Alacsony (ülő életmód)</option>
+                    <option value="1.55">Közepes (heti 2-3 edzés)</option>
+                    <option value="1.725">Magas (heti 4+ edzés)</option>
+                </select>
+            </div>
+
+            <div class="space-y-2">
+                <label class="text-[10px] font-black text-gray-500 uppercase tracking-widest ml-2">Elsődleges cél</label>
+                <select id="goal" class="w-full p-4 rounded-2xl glass outline-none appearance-none">
+                    <option value="loss">Szálkásítás</option>
+                    <option value="maintain">Szintentartás</option>
+                    <option value="gain">Tömegnövelés</option>
+                </select>
+            </div>
+
+            <div class="space-y-2 pb-10">
+                <label class="text-[10px] font-black text-gray-500 uppercase tracking-widest ml-2">Étrend preferencia</label>
+                <select id="diet" class="w-full p-4 rounded-2xl glass outline-none appearance-none">
+                    <option value="normal">Normál (Magas fehérje)</option>
+                    <option value="vega">Vegetáriánus</option>
+                    <option value="vegan">Vegán</option>
+                </select>
+            </div>
+
+            <button onclick="calculateProfile()" class="btn-primary w-full py-5 rounded-3xl text-black font-black text-lg">
+                ANALÍZIS GENERÁLÁSA
+            </button>
+        </div>
+    </div>
+
+    <!-- 3. RESULT / ANALYSIS -->
+    <div id="result-screen" class="screen justify-center px-8 relative">
+        <div class="text-center space-y-12">
+            <div>
+                <h2 class="text-xs font-black text-green-400 uppercase tracking-[0.3em] mb-4">Célérték Kiszámítva</h2>
+                <div class="text-7xl font-black tracking-tighter" id="res-kcal">2,450</div>
+                <div class="text-gray-500 font-bold">kcal / nap</div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3">
+                <div class="glass p-4">
+                    <div class="text-green-400 font-black text-xl" id="res-p">180g</div>
+                    <div class="text-[9px] text-gray-500 uppercase font-black">Fehérje</div>
+                </div>
+                <div class="glass p-4">
+                    <div class="text-blue-400 font-black text-xl" id="res-c">240g</div>
+                    <div class="text-[9px] text-gray-500 uppercase font-black">Szénhidr.</div>
+                </div>
+                <div class="glass p-4">
+                    <div class="text-purple-400 font-black text-xl" id="res-f">70g</div>
+                    <div class="text-[9px] text-gray-500 uppercase font-black">Zsír</div>
+                </div>
+            </div>
+
+            <button onclick="transitionTo('app-screen')" class="btn-primary w-full py-5 rounded-3xl text-black font-black text-xl">
+                BELÉPÉS AZ ÖKOSZISZTÉMÁBA
+            </button>
+        </div>
+    </div>
+
+    <!-- 4. APP DASHBOARD -->
+    <div id="app-screen" class="screen">
+        <header class="sticky top-0 z-40 px-6 pt-12 pb-6 glass rounded-none border-x-0 border-t-0 border-b-white/5">
+            <div class="flex justify-between items-end">
+                <div>
+                    <h1 class="text-2xl font-black tracking-tight">DASHBOARD</h1>
+                    <p class="text-gray-500 text-xs font-bold uppercase" id="app-diet-label">NORMÁL PROTOKOLL</p>
+                </div>
+                <div class="text-right">
+                    <div class="text-xl font-black text-green-400" id="header-kcal">2450</div>
+                    <div class="text-[8px] text-gray-500 font-black tracking-widest uppercase">NAPI KCAL</div>
+                </div>
+            </div>
+            
+            <div class="mt-6 space-y-2">
+                <div class="flex justify-between text-[10px] font-black text-gray-500 uppercase">
+                    <span>Protokoll Haladás</span>
+                    <span id="prog-val">0%</span>
+                </div>
+                <div class="w-full h-1.5 bg-white/5 rounded-full overflow-hidden">
+                    <div id="prog-bar" class="h-full progress-gradient w-0 transition-all duration-1000"></div>
+                </div>
+            </div>
+        </header>
+
+        <main class="p-6 pb-20 overflow-y-auto">
+            <div id="days-grid" class="grid grid-cols-3 gap-4">
+                <!-- Day cards injected here -->
+            </div>
+        </main>
+    </div>
+
+    <!-- 5. DETAIL MODAL -->
+    <div id="modal-overlay" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden" onclick="closeModal()"></div>
+    <div id="daily-modal" class="fixed bottom-0 left-0 right-0 glass rounded-t-[40px] z-[60] h-[85vh] max-w-[430px] mx-auto overflow-hidden">
+        <div class="w-12 h-1 bg-white/20 mx-auto mt-4 rounded-full"></div>
+        
+        <div class="p-8 h-full overflow-y-auto pb-20 text-white">
+            <div class="text-center mb-10">
+                <div id="m-icon" class="text-7xl mb-4 filter drop-shadow-[0_0_15px_rgba(255,255,255,0.3)]">🧠</div>
+                <h2 id="m-organ" class="text-4xl font-black tracking-tighter mb-1">Máj Regeneráció</h2>
+                <div id="m-food-badge" class="inline-block px-4 py-1 bg-green-500/10 text-green-400 rounded-full text-[10px] font-black uppercase tracking-widest">
+                    Fókusz: Articsóka
+                </div>
+            </div>
+
+            <div class="space-y-4 mb-10">
+                <div class="glass p-5 flex justify-between items-center group active:scale-95 transition-transform">
+                    <div class="space-y-1">
+                        <span class="text-[9px] font-black text-gray-500 uppercase tracking-widest">Reggeli</span>
+                        <p id="m-meal-1" class="font-bold text-lg leading-tight">Zabkása kék áfonyával</p>
+                    </div>
+                    <div class="text-right">
+                        <span id="m-kcal-1" class="text-xs font-black text-green-400">550 kcal</span>
+                    </div>
+                </div>
+                <div class="glass p-5 flex justify-between items-center group active:scale-95 transition-transform">
+                    <div class="space-y-1">
+                        <span class="text-[9px] font-black text-gray-500 uppercase tracking-widest">Ebéd</span>
+                        <p id="m-meal-2" class="font-bold text-lg leading-tight">Grillezett Tofu & Rizs</p>
+                    </div>
+                    <div class="text-right">
+                        <span id="m-kcal-2" class="text-xs font-black text-green-400">850 kcal</span>
+                    </div>
+                </div>
+                <div class="glass p-5 flex justify-between items-center group active:scale-95 transition-transform">
+                    <div class="space-y-1">
+                        <span class="text-[9px] font-black text-gray-500 uppercase tracking-widest">Snack</span>
+                        <p id="m-meal-3" class="font-bold text-lg leading-tight">Mandula & Alma</p>
+                    </div>
+                    <div class="text-right">
+                        <span id="m-kcal-3" class="text-xs font-black text-green-400">300 kcal</span>
+                    </div>
+                </div>
+                <div class="glass p-5 flex justify-between items-center group active:scale-95 transition-transform">
+                    <div class="space-y-1">
+                        <span class="text-[9px] font-black text-gray-500 uppercase tracking-widest">Vacsora</span>
+                        <p id="m-meal-4" class="font-bold text-lg leading-tight">Lencse Curry Spenóttal</p>
+                    </div>
+                    <div class="text-right">
+                        <span id="m-kcal-4" class="text-xs font-black text-green-400">650 kcal</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass p-6 border-green-500/20 bg-green-500/5 mb-6">
+                <h4 class="text-xs font-black text-green-400 uppercase tracking-widest mb-2">Sejtszintű hatás</h4>
+                <p id="m-science" class="text-gray-400 text-sm leading-relaxed text-white">Az articsóka hatóanyagai serkentik az epe termelődését, segítve a máj méregtelenítő funkcióit.</p>
+            </div>
+
+            <button onclick="completeDay()" id="btn-complete" class="btn-primary w-full py-5 rounded-3xl text-black font-black text-lg shadow-xl">
+                MEGJELÖLÉS KÉSZKÉNT
+            </button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // --- APP STATE ---
+    let userData = {
+        gender: 'male',
+        age: 30, weight: 80, height: 180,
+        activity: 1.55, goal: 'maintain', diet: 'normal',
+        targetKcal: 2500, macros: { p: 0, c: 0, f: 0 }
+    };
+    let appState = { currentDay: 1, completed: [], activeModalDay: null };
+
+    // --- DB (MINTA) ---
+    const organDB = [
+        { organ: "Máj", icon: "🧪", food: "Articsóka", science: "A cinarin stimulálja az epeáramlást, javítva a máj filtrációs képességét és a zsírok lebontását.", diets: {
+            normal: ["Tojásrántotta spenóttal", "Csirke articsókával és rizzsel", "Kefir áfonyával", "Sült lazac brokkolival"],
+            vega: ["Túrókrém zöldfűszerekkel", "Articsóka rizottó", "Görög joghurt dióval", "Sült Halloumi kelbimbóval"],
+            vegan: ["Csicseriborsó rántotta", "Articsóka saláta quinoával", "Hummus zöldségekkel", "Tofu Curry édesburgonyával"]
+        }},
+        { organ: "Szív", icon: "❤️", food: "Avokádó", science: "A telítetlen zsírsavak csökkentik az érfali gyulladást és hozzájárulnak az egészséges koleszterinszinthez.", diets: {
+            normal: ["Zabkása bogyós gyümölcsökkel", "Pulykamell avokádó krémmel", "Mandula és alma", "Tonhal steak spárgával"],
+            vega: ["Tojásos avokádó pirítós", "Quinoa tál avokádóval", "Cottage cheese és répa", "Sajtos rakott cukkini"],
+            vegan: ["Chia puding kókusztejjel", "Avokádós fekete bab tál", "Pisztácia maréknyi", "Sült Tempeh quinoával"]
+        }},
+        { organ: "Agy", icon: "🧠", food: "Dió", science: "Az Omega-3 zsírsavak elengedhetetlenek a neuronok közötti jelátvitel sebességének fenntartásához és a kognitív funkciókhoz.", diets: {
+            normal: ["Lazacos bagel", "Marhasült pirított dióval", "Dió és zöldalma", "Csirkemell saláta dióolajjal"],
+            vega: ["Dióvajas teljes kiőrlésű pirítós", "Gombás tészta pirított dióval", "Túró és málna", "Spenótos-sajtos lepény"],
+            vegan: ["Overnight oats dióval", "Diós lencse ragu", "Dióvaj zellerszárral", "Sült sütőtök pirított dióval"]
+        }},
+        { organ: "Vese", icon: "💧", food: "Áfonya", science: "Az áfonyában található antioxidánsok segítenek megvédeni a vesék finom ereit az oxidatív stressztől.", diets: {
+            normal: ["Omlett áfonyás smoothie-val", "Sült csirke köleskörettel", "Áfonya és sajt", "Grillezett pisztráng"],
+            vega: ["Hajdina kása áfonyával", "Sajtos-zöldséges quiche", "Áfonyás joghurt", "Sült camembert salátával"],
+            vegan: ["Hajdina tál bogyósokkal", "Vöröslencse leves", "Áfonya maréknyi", "Sült karfiol steak"]
+        }}
+    ];
+
+    // --- NAVIGÁCIÓ ÉS UI ---
+    function transitionTo(screenId) {
+        const current = document.querySelector('.screen.active');
+        const next = document.getElementById(screenId);
+        
+        gsap.to(current, { opacity: 0, y: -20, duration: 0.3, onComplete: () => {
+            current.classList.remove('active');
+            next.classList.add('active');
+            gsap.fromTo(next, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5 });
+        }});
+    }
+
+    function setBio(key, val) {
+        userData[key] = val;
+        document.querySelectorAll(`[id^="${key}"]`).forEach(el => {
+            el.classList.remove('border-green-500', 'bg-white/10');
+        });
+        document.getElementById(`${key}-${val}`).classList.add('border-green-500', 'bg-white/10');
+    }
+
+    function calculateProfile() {
+        userData.age = parseInt(document.getElementById('age').value) || 30;
+        userData.weight = parseInt(document.getElementById('weight').value) || 75;
+        userData.height = parseInt(document.getElementById('height').value) || 180;
+        userData.activity = parseFloat(document.getElementById('activity').value);
+        userData.goal = document.getElementById('goal').value;
+        userData.diet = document.getElementById('diet').value;
+
+        // Mifflin-St Jeor formula
+        let bmr = (10 * userData.weight) + (6.25 * userData.height) - (5 * userData.age);
+        bmr += (userData.gender === 'male' ? 5 : -161);
+        let tdee = bmr * userData.activity;
+
+        if(userData.goal === 'loss') tdee -= 500;
+        if(userData.goal === 'gain') tdee += 400;
+
+        userData.targetKcal = Math.round(tdee);
+        userData.macros.p = Math.round((userData.targetKcal * 0.3) / 4);
+        userData.macros.c = Math.round((userData.targetKcal * 0.45) / 4);
+        userData.macros.f = Math.round((userData.targetKcal * 0.25) / 9);
+
+        // UI Frissítése
+        document.getElementById('res-kcal').innerText = userData.targetKcal.toLocaleString();
+        document.getElementById('res-p').innerText = userData.macros.p + "g";
+        document.getElementById('res-c').innerText = userData.macros.c + "g";
+        document.getElementById('res-f').innerText = userData.macros.f + "g";
+        document.getElementById('header-kcal').innerText = userData.targetKcal;
+        
+        let dietText = "NORMÁL";
+        if(userData.diet === 'vega') dietText = "VEGETÁRIÁNUS";
+        if(userData.diet === 'vegan') dietText = "VEGÁN";
+        document.getElementById('app-diet-label').innerText = dietText + " PROTOKOLL";
+
+        renderGrid();
+        transitionTo('result-screen');
+    }
+
+    function renderGrid() {
+        const grid = document.getElementById('days-grid');
+        grid.innerHTML = '';
+        for(let i=1; i<=30; i++) {
+            const isCompleted = appState.completed.includes(i);
+            const isUnlocked = i <= appState.completed.length + 1;
+            
+            const card = document.createElement('div');
+            card.className = `day-card glass flex flex-col items-center justify-center cursor-pointer ${isUnlocked ? 'unlocked' : 'opacity-40 pointer-events-none'}`;
+            if(isCompleted) card.classList.add('border-green-500/50', 'bg-green-500/10');
+            
+            card.innerHTML = `
+                <span class="text-[10px] font-black text-gray-500 uppercase tracking-widest mb-1">Nap</span>
+                <span class="text-3xl font-black ${isCompleted ? 'text-green-400' : 'text-white'}">${i}</span>
+                ${isCompleted ? '<span class="text-[10px] text-green-400 font-black mt-1">KÉSZ</span>' : ''}
+            `;
+            card.onclick = () => openDay(i);
+            grid.appendChild(card);
+        }
+        updateProgress();
+    }
+
+    function updateProgress() {
+        const percent = Math.round((appState.completed.length / 30) * 100);
+        document.getElementById('prog-val').innerText = percent + "%";
+        document.getElementById('prog-bar').style.width = percent + "%";
+    }
+
+    function openDay(dayNum) {
+        appState.activeModalDay = dayNum;
+        const data = organDB[(dayNum-1) % organDB.length];
+        const diet = data.diets[userData.diet];
+
+        document.getElementById('m-icon').innerText = data.icon;
+        document.getElementById('m-organ').innerText = `${dayNum}. Nap: ${data.organ}`;
+        document.getElementById('m-food-badge').innerText = `Fókusz: ${data.food}`;
+        document.getElementById('m-science').innerText = data.science;
+
+        const ratios = [0.25, 0.35, 0.15, 0.25];
+        for(let i=1; i<=4; i++) {
+            document.getElementById(`m-meal-${i}`).innerText = diet[i-1];
+            document.getElementById(`m-kcal-${i}`).innerText = Math.round(userData.targetKcal * ratios[i-1]) + " kcal";
+        }
+
+        const btn = document.getElementById('btn-complete');
+        if(appState.completed.includes(dayNum)) {
+            btn.innerText = "MÁR KÉSZ";
+            btn.classList.add('opacity-50', 'pointer-events-none');
+        } else {
+            btn.innerText = "MEGJELÖLÉS KÉSZKÉNT";
+            btn.classList.remove('opacity-50', 'pointer-events-none');
+        }
+
+        document.getElementById('modal-overlay').classList.remove('hidden');
+        setTimeout(() => document.getElementById('daily-modal').classList.add('open'), 10);
+    }
+
+    function closeModal() {
+        document.getElementById('daily-modal').classList.remove('open');
+        setTimeout(() => {
+            document.getElementById('modal-overlay').classList.add('hidden');
+        }, 500);
+    }
+
+    function completeDay() {
+        if(!appState.completed.includes(appState.activeModalDay)) {
+            appState.completed.push(appState.activeModalDay);
+            
+            const btn = document.getElementById('btn-complete');
+            btn.innerText = "KÉSZ! ✨";
+            
+            gsap.to(btn, { scale: 1.05, duration: 0.2, yoyo: true, repeat: 1 });
+            
+            setTimeout(() => {
+                closeModal();
+                renderGrid();
+            }, 600);
+        }
+    }
+
+    // Alapértelmezett inicializálás
+    setBio('gender', 'male');
+</script>
+
+</body>
+</html>
